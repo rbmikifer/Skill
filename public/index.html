@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agente de Hospedaje — WhatsApp + Gemini</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f5143'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700' font-size='34'%3EH%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Panel de recepción y simulador de WhatsApp para administrar reservas, habitaciones, check-in, check-out y atención automática con Gemini API gratuita." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">H</div>
+      <div>
+        <h1 id="brand-name">Hospedaje El Mirador</h1>
+        <p class="brand-sub" id="brand-city">Asistente gratuito de WhatsApp · Gemini API</p>
+      </div>
+    </div>
+
+    <div class="status-strip" aria-label="Estado de conexiones">
+      <span class="status-chip" id="status-gemini">
+        <span class="dot"></span>
+        <span>Gemini: verificando...</span>
+      </span>
+      <span class="status-chip" id="status-whatsapp">
+        <span class="dot"></span>
+        <span>WhatsApp: verificando...</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: WhatsApp Simulator -->
+    <section class="panel chat-panel" aria-label="Simulador de WhatsApp">
+      <div class="chat-header">
+        <div class="chat-contact">
+          <div class="avatar" id="chat-avatar">H</div>
+          <div>
+            <strong id="chat-title">Simulador de WhatsApp</strong>
+            <span class="chat-subtitle" id="chat-subtitle">Conversa como huésped o administrador</span>
+          </div>
+        </div>
+        <div class="chat-actions">
+          <div class="segmented" role="group" aria-label="Modo de conversación">
+            <button type="button" id="mode-guest" class="seg-btn active">Huésped</button>
+            <button type="button" id="mode-admin" class="seg-btn">Admin</button>
+          </div>
+          <button type="button" id="btn-reset-chat" class="icon-btn" title="Reiniciar conversación">↺</button>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+
+      <div class="quick-prompts" id="quick-prompts"></div>
+
+      <form class="chat-composer" id="chat-form">
+        <input
+          type="text"
+          id="chat-input"
+          placeholder="Escribe un mensaje como en WhatsApp..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" id="chat-send" class="btn-primary">Enviar</button>
+      </form>
+    </section>
+
+    <!-- Right Column: Reception Operations -->
+    <section class="panel ops-panel" aria-label="Panel de Recepción">
+      <div class="kpi-row">
+        <div class="kpi">
+          <span class="kpi-label">Disponibles</span>
+          <strong class="kpi-value" id="kpi-available">0</strong>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Ocupadas</span>
+          <strong class="kpi-value" id="kpi-occupied">0</strong>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Llegadas hoy</span>
+          <strong class="kpi-value" id="kpi-arrivals">0</strong>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Ingresos activos</span>
+          <strong class="kpi-value" id="kpi-revenue">S/ 0</strong>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab-btn active" data-tab="reservations" aria-selected="true">Reservas</button>
+        <button type="button" role="tab" class="tab-btn" data-tab="rooms" aria-selected="false">Habitaciones</button>
+        <button type="button" role="tab" class="tab-btn" data-tab="settings" aria-selected="false">Configuración</button>
+      </nav>
+
+      <!-- Tab: Reservations -->
+      <div class="tab-pane active" id="pane-reservations">
+        <div class="pane-toolbar">
+          <select id="reservation-filter" aria-label="Filtrar reservas">
+            <option value="todas">Todas las reservas</option>
+            <option value="confirmada">Confirmadas</option>
+            <option value="checked_in">Check-in activo</option>
+            <option value="checked_out">Check-out</option>
+            <option value="cancelada">Canceladas</option>
+          </select>
+          <button type="button" id="btn-open-reservation-modal" class="btn-primary">+ Nueva reserva</button>
+        </div>
+        <div class="list-stack" id="reservations-list"></div>
+      </div>
+
+      <!-- Tab: Rooms -->
+      <div class="tab-pane" id="pane-rooms">
+        <div class="pane-toolbar">
+          <span class="muted" id="rooms-count-label">0 habitaciones registradas</span>
+          <button type="button" id="btn-open-room-modal" class="btn-primary">+ Nueva habitación</button>
+        </div>
+        <div class="rooms-grid" id="rooms-grid"></div>
+      </div>
+
+      <!-- Tab: Settings -->
+      <div class="tab-pane" id="pane-settings">
+        <form id="settings-form" class="settings-form">
+          <div class="form-grid">
+            <label>
+              Nombre del hospedaje
+              <input type="text" name="name" required />
+            </label>
+            <label>
+              Ciudad / región
+              <input type="text" name="city" />
+            </label>
+            <label class="span-2">
+              Dirección exacta
+              <input type="text" name="address" />
+            </label>
+            <label>
+              Teléfono de recepción
+              <input type="text" name="phone" />
+            </label>
+            <label>
+              Moneda
+              <input type="text" name="currency" />
+            </label>
+            <label>
+              Hora check-in
+              <input type="text" name="check_in_time" placeholder="13:00" />
+            </label>
+            <label>
+              Hora check-out
+              <input type="text" name="check_out_time" placeholder="11:00" />
+            </label>
+            <label>
+              Red Wi-Fi
+              <input type="text" name="wifi_name" />
+            </label>
+            <label>
+              Contraseña Wi-Fi
+              <input type="text" name="wifi_password" />
+            </label>
+            <label class="span-2">
+              Desayuno
+              <input type="text" name="breakfast_info" />
+            </label>
+            <label class="span-2">
+              Servicios incluidos
+              <textarea name="services" rows="2"></textarea>
+            </label>
+            <label class="span-2">
+              Métodos de pago
+              <textarea name="payment_methods" rows="2"></textarea>
+            </label>
+            <label class="span-2">
+              Reglas del hospedaje
+              <textarea name="house_rules" rows="2"></textarea>
+            </label>
+            <label class="span-2">
+              Política de cancelación
+              <input type="text" name="cancellation_policy" />
+            </label>
+          </div>
+          <div class="form-footer">
+            <span class="muted" id="settings-saved-msg"></span>
+            <button type="submit" class="btn-primary">Guardar cambios</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: New Reservation -->
+  <dialog id="reservation-modal" class="modal">
+    <form id="reservation-form" class="modal-card">
+      <div class="modal-header">
+        <h2>Nueva reserva manual</h2>
+        <button type="button" class="icon-btn" data-close="reservation-modal">✕</button>
+      </div>
+      <div class="form-grid">
+        <label class="span-2">
+          Habitación
+          <select name="room_number" id="res-room-select" required></select>
+        </label>
+        <label class="span-2">
+          Nombre completo del huésped
+          <input type="text" name="guest_name" required placeholder="Ej. María Quispe" />
+        </label>
+        <label>
+          Teléfono (WhatsApp)
+          <input type="text" name="guest_phone" required placeholder="51987654321" />
+        </label>
+        <label>
+          DNI / Pasaporte
+          <input type="text" name="guest_dni" placeholder="Opcional" />
+        </label>
+        <label>
+          Check-in
+          <input type="date" name="check_in" id="res-checkin" required />
+        </label>
+        <label>
+          Check-out
+          <input type="date" name="check_out" id="res-checkout" required />
+        </label>
+        <label>
+          Huéspedes
+          <input type="number" name="guests_count" min="1" value="2" required />
+        </label>
+        <label>
+          Notas
+          <input type="text" name="notes" placeholder="Hora de llegada..." />
+        </label>
+      </div>
+      <p class="form-error" id="reservation-error"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" data-close="reservation-modal">Cancelar</button>
+        <button type="submit" class="btn-primary">Confirmar reserva</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: New Room -->
+  <dialog id="room-modal" class="modal">
+    <form id="room-form" class="modal-card">
+      <div class="modal-header">
+        <h2>Agregar habitación</h2>
+        <button type="button" class="icon-btn" data-close="room-modal">✕</button>
+      </div>
+      <div class="form-grid">
+        <label>
+          Número
+          <input type="text" name="number" required placeholder="203" />
+        </label>
+        <label>
+          Tipo
+          <select name="type" required>
+            <option value="Simple">Simple</option>
+            <option value="Matrimonial">Matrimonial</option>
+            <option value="Doble">Doble</option>
+            <option value="Triple">Triple</option>
+            <option value="Suite">Suite</option>
+          </select>
+        </label>
+        <label class="span-2">
+          Nombre comercial
+          <input type="text" name="name" required placeholder="Ej. Matrimonial con Vista" />
+        </label>
+        <label>
+          Precio por noche
+          <input type="number" name="price_per_night" min="1" step="0.5" required placeholder="120" />
+        </label>
+        <label>
+          Capacidad (personas)
+          <input type="number" name="capacity" min="1" max="12" value="2" required />
+        </label>
+        <label class="span-2">
+          Comodidades
+          <input type="text" name="amenities" placeholder="Baño privado, agua caliente, TV, Wi-Fi" />
+        </label>
+      </div>
+      <p class="form-error" id="room-error"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" data-close="room-modal">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar habitación</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

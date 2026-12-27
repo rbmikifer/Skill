@@ -1,0 +1,24 @@
+{
+  "name": "agente-hospedaje-whatsapp",
+  "version": "1.0.0",
+  "description": "Agente gratuito de WhatsApp con Gemini API para administrar un hospedaje: reservas, disponibilidad, check-in/check-out y atención automática al huésped.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "whatsapp",
+    "gemini",
+    "hospedaje",
+    "hotel",
+    "chatbot",
+    "agente"
+  ],
+  "license": "MIT"
+}
