@@ -117,21 +117,36 @@ export class LodgingDB {
     const settingsCount = this.db.prepare('SELECT COUNT(*) AS count FROM settings').get().count;
     if (settingsCount === 0) {
       const defaults = {
-        name: 'Hospedaje El Mirador',
+        name: 'Hospedaje San Miguel',
         city: 'Jauja, Junín, Perú',
-        address: 'Jr. Grau 245, a 2 cuadras de la Plaza de Armas',
-        phone: '+51 987 654 321',
+        address: 'Jr. Acolla 792 - Jauja',
+        phone: '+51 924 966 383',
         currency: 'S/',
-        check_in_time: '13:00',
-        check_out_time: '11:00',
-        wifi_name: 'ElMirador_Huespedes',
-        wifi_password: 'CambiaEstaClave2026',
-        breakfast_info: 'Desayuno continental incluido de 07:00 a 09:30.',
-        services: 'Agua caliente 24h, Wi-Fi de alta velocidad, recepción 24h, guarda equipaje gratuito, información turística.',
-        payment_methods: 'Efectivo, Yape, Plin y transferencia bancaria (BCP / Interbank).',
-        house_rules: 'No fumar en habitaciones. Horario de silencio desde las 22:00. Presentar DNI o pasaporte al hacer check-in. Mascotas pequeñas con consulta previa.',
-        cancellation_policy: 'Cancelación gratuita hasta 24 horas antes del check-in.',
-        custom_notes: 'Edita estos datos desde el panel de Configuración para personalizar las respuestas de tu hospedaje.',
+        check_in_time: 'Según ingreso (estadía normal de 12 horas)',
+        check_out_time: '12 horas desde el ingreso (por horas: mínimo 2 horas)',
+        wifi_name: 'Consultar nombre de red en recepción',
+        wifi_password: 'mimi2010',
+        breakfast_info: 'No incluido (consultar opciones en recepción).',
+        services:
+          'Todas las habitaciones cuentan con TV cable, baño privado, agua caliente, Wi-Fi y escritorio. ' +
+          'Servicios adicionales: Tour privado Circuito Laguna de Paca (3 horas, hasta 6 personas, S/ 180) y ' +
+          'Box karaoke (previa reserva y disponibilidad, pago por consumo).',
+        payment_methods: 'Consultar medios de pago disponibles al WhatsApp 924 966 383 o en recepción.',
+        house_rules:
+          'Presentar DNI o pasaporte vigente al ingreso (solo mayores de edad). ' +
+          'Estadía normal de 12 horas; estadía por horas con mínimo de 2 horas. ' +
+          'Mantener volumen moderado en pasillos y respetar el descanso de otros huéspedes. ' +
+          'Prohibido fumar dentro de las habitaciones. ' +
+          'No se permiten fiestas en las habitaciones (disponible Box karaoke previa reserva). ' +
+          'Cuidar tus pertenencias y responder por cualquier daño al mobiliario. ' +
+          'Visitas adicionales o extensiones de estadía deben coordinarse previamente en recepción.',
+        cancellation_policy: 'Para cambios o cancelaciones, avisar con anticipación al WhatsApp 924 966 383.',
+        custom_notes:
+          'Modalidades de hospedaje: ' +
+          '- Habitación Matrimonial (1 cama de 2 plazas): S/ 50 por estadía normal de 12 horas / S/ 40 por 2 horas (mínimo 2 horas). ' +
+          '- Habitación Doble (2 camas de 2 plazas): S/ 90 por estadía normal de 12 horas (tarifa por horas: consultar en recepción). ' +
+          'Tour privado Circuito Laguna de Paca: 3 horas, hasta 6 personas, S/ 180 (coordinar fecha y hora). ' +
+          'Box karaoke: previa reserva y sujeto a disponibilidad; pago por consumo.',
       };
       const insertSetting = this.db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)');
       for (const [key, value] of Object.entries(defaults)) {
@@ -145,43 +160,15 @@ export class LodgingDB {
         INSERT INTO rooms (number, name, type, price_per_night, capacity, amenities, status)
         VALUES (?, ?, ?, ?, ?, ?, ?)
       `);
+      const commonAmenities = 'TV cable, baño privado, agua caliente, Wi-Fi, escritorio';
       const sampleRooms = [
-        ['101', 'Simple Estándar', 'Simple', 70, 1, 'Cama 1.5 plazas, baño privado, agua caliente, TV, Wi-Fi', 'disponible'],
-        ['102', 'Matrimonial Confort', 'Matrimonial', 110, 2, 'Cama queen, baño privado, agua caliente, Smart TV, Wi-Fi', 'disponible'],
-        ['103', 'Doble Twin', 'Doble', 120, 2, '2 camas de 1.5 plazas, baño privado, escritorio, Wi-Fi', 'disponible'],
-        ['201', 'Triple Familiar', 'Triple', 160, 3, '1 cama queen + 1 cama 1.5 plazas, baño privado, balcón, Wi-Fi', 'disponible'],
-        ['202', 'Suite El Mirador', 'Suite', 210, 4, 'Cama king + sofá cama, vista panorámica, minibar, Smart TV, desayuno', 'disponible'],
+        ['101', 'Matrimonial 1 (1 cama de 2 plazas)', 'Matrimonial', 50, 2, `${commonAmenities} · S/ 40 por 2 horas`, 'disponible'],
+        ['102', 'Matrimonial 2 (1 cama de 2 plazas)', 'Matrimonial', 50, 2, `${commonAmenities} · S/ 40 por 2 horas`, 'disponible'],
+        ['103', 'Matrimonial 3 (1 cama de 2 plazas)', 'Matrimonial', 50, 2, `${commonAmenities} · S/ 40 por 2 horas`, 'disponible'],
+        ['104', 'Doble (2 camas de 2 plazas)', 'Doble', 90, 4, commonAmenities, 'disponible'],
       ];
       for (const r of sampleRooms) {
         insertRoom.run(...r);
-      }
-    }
-
-    const resCount = this.db.prepare('SELECT COUNT(*) AS count FROM reservations').get().count;
-    if (resCount === 0) {
-      const today = todayInTimezone(this.timezone);
-      const room102 = this.db.prepare('SELECT id FROM rooms WHERE number = ?').get('102');
-      if (room102) {
-        this.db.prepare(`
-          INSERT INTO reservations (
-            code, room_id, guest_name, guest_phone, guest_dni,
-            check_in, check_out, guests_count, nights, total_price,
-            status, notes, created_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'confirmada', ?, ?)
-        `).run(
-          'RES-DEMO',
-          room102.id,
-          'Ana Torres (Ejemplo)',
-          '51900111222',
-          '45678912',
-          today,
-          addDays(today, 2),
-          2,
-          2,
-          220,
-          'Reserva de ejemplo para probar check-in y check-out',
-          new Date().toISOString()
-        );
       }
     }
   }

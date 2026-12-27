@@ -47,8 +47,20 @@ test('LodgingDB: disponibilidad, reserva atómica, prevención de doble reserva 
   });
   assert.match(res.code, /^RES-/);
   assert.equal(res.nights, 2);
-  assert.equal(res.total_price, 220);
+  assert.equal(res.total_price, 100);
   assert.equal(res.guest_phone, '51987111222');
+
+  // Verify real lodging data for Hospedaje San Miguel
+  const info = db.getSettings();
+  assert.equal(info.name, 'Hospedaje San Miguel');
+  assert.match(info.address, /Jr\. Acolla 792/);
+  assert.equal(info.wifi_password, 'mimi2010');
+  assert.match(info.services, /Laguna de Paca/);
+  assert.match(info.services, /Box karaoke/);
+  assert.match(info.phone, /924 966 383/);
+  assert.equal(db.listRooms().length, 4);
+  assert.equal(db.getRoomByNumber('104').price_per_night, 90);
+  assert.equal(db.getRoomByNumber('104').capacity, 4);
 
   // Overlapping reservation must be rejected
   assert.throws(() => {
@@ -158,7 +170,7 @@ test('Gemini agent: ejecuta loop de function calling y persiste historial', asyn
           {
             content: {
               role: 'model',
-              parts: [{ text: 'Tenemos habitaciones disponibles desde S/ 110 por noche.' }],
+              parts: [{ text: 'Tenemos habitaciones matrimoniales disponibles desde S/ 50.' }],
             },
           },
         ],
@@ -180,7 +192,7 @@ test('Gemini agent: ejecuta loop de function calling y persiste historial', asyn
   assert.equal(result.configured, true);
   assert.equal(result.toolCalls.length, 1);
   assert.equal(result.toolCalls[0].name, 'check_availability');
-  assert.match(result.reply, /S\/ 110/);
+  assert.match(result.reply, /S\/ 50/);
   assert.equal(db.getConversationHistory('51900123456').length, 2);
 
   db.close();

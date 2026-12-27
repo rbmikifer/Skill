@@ -790,6 +790,17 @@ textarea:focus {
     padding-left: 14px;
     padding-right: 14px;
   }
+  .chat-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .chat-contact {
+    width: 100%;
+  }
+  .chat-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
   .form-grid {
     grid-template-columns: 1fr;
   }

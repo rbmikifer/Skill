@@ -7,15 +7,15 @@ const state = {
 const QUICK_PROMPTS = {
   guest: [
     '¿Qué habitaciones y precios tienen?',
-    '¿Cuál es la clave del Wi-Fi y hora de check-in?',
-    '¿Hay disponibilidad para 2 personas este fin de semana?',
-    'Quiero ver mis reservas',
+    '¿Cuánto cuesta por 2 horas y cuál es el Wi-Fi?',
+    'Info del tour a la Laguna de Paca y Box karaoke',
+    '¿Hay habitación matrimonial disponible hoy?',
   ],
   admin: [
     'Dame el resumen de recepción de hoy',
-    'Haz check-in a la reserva RES-DEMO',
     '¿Qué habitaciones están disponibles hoy?',
-    'Haz check-out a la reserva RES-DEMO',
+    'Lista todas las reservas activas',
+    '¿Cuáles son las reglas del hospedaje?',
   ],
 };
 
@@ -273,7 +273,17 @@ function renderAll() {
   const { status, settings, summary } = state.data;
   $('#brand-name').textContent = settings.name || 'Hospedaje';
   $('#brand-city').textContent = `${settings.city || ''} · WhatsApp + Gemini API`;
-  $('#chat-avatar').textContent = (settings.name || 'H').slice(0, 1).toUpperCase();
+  const shortWords = (settings.name || 'H')
+    .replace(/^(hospedaje|hostal|hotel)\s+/i, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const monogram = shortWords.length >= 2
+    ? `${shortWords[0][0]}${shortWords[1][0]}`.toUpperCase()
+    : (shortWords[0] || 'H').slice(0, 2).toUpperCase();
+  const markEl = document.querySelector('.brand-mark');
+  if (markEl) markEl.textContent = monogram;
+  $('#chat-avatar').textContent = monogram;
   renderStatus(status);
   renderKpis(summary);
   renderReservations();

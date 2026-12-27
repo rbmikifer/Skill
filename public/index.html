@@ -4,20 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Agente de Hospedaje — WhatsApp + Gemini</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f5143'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700' font-size='34'%3EH%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f5143'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700' font-size='26'%3ESM%3C/text%3E%3C/svg%3E" />
   <meta name="description" content="Panel de recepción y simulador de WhatsApp para administrar reservas, habitaciones, check-in, check-out y atención automática con Gemini API gratuita." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=2" />
+  <link rel="stylesheet" href="/styles.css?v=3" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">H</div>
+      <div class="brand-mark" aria-hidden="true">SM</div>
       <div>
-        <h1 id="brand-name">Hospedaje El Mirador</h1>
-        <p class="brand-sub" id="brand-city">Asistente gratuito de WhatsApp · Gemini API</p>
+        <h1 id="brand-name">Hospedaje San Miguel</h1>
+        <p class="brand-sub" id="brand-city">Jauja, Junín, Perú · WhatsApp + Gemini API</p>
       </div>
     </div>
 
@@ -180,6 +180,10 @@
               Política de cancelación
               <input type="text" name="cancellation_policy" />
             </label>
+            <label class="span-2">
+              Notas especiales (tarifas por horas, tour, box karaoke)
+              <textarea name="custom_notes" rows="4"></textarea>
+            </label>
           </div>
           <div class="form-footer">
             <span class="muted" id="settings-saved-msg"></span>
@@ -208,7 +212,7 @@
         </label>
         <label>
           Teléfono (WhatsApp)
-          <input type="text" name="guest_phone" required placeholder="51987654321" />
+          <input type="text" name="guest_phone" required placeholder="51924966383" />
         </label>
         <label>
           DNI / Pasaporte
@@ -249,7 +253,7 @@
       <div class="form-grid">
         <label>
           Número
-          <input type="text" name="number" required placeholder="203" />
+          <input type="text" name="number" required placeholder="105" />
         </label>
         <label>
           Tipo
@@ -267,7 +271,7 @@
         </label>
         <label>
           Precio por noche
-          <input type="number" name="price_per_night" min="1" step="0.5" required placeholder="120" />
+          <input type="number" name="price_per_night" min="1" step="0.5" required placeholder="50" />
         </label>
         <label>
           Capacidad (personas)
@@ -275,7 +279,7 @@
         </label>
         <label class="span-2">
           Comodidades
-          <input type="text" name="amenities" placeholder="Baño privado, agua caliente, TV, Wi-Fi" />
+          <input type="text" name="amenities" placeholder="TV cable, baño privado, agua caliente, Wi-Fi, escritorio" />
         </label>
       </div>
       <p class="form-error" id="room-error"></p>
@@ -288,6 +292,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="/app.js" type="module"></script>
+  <script src="/app.js?v=3" type="module"></script>
 </body>
 </html>
