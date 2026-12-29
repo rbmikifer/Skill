@@ -46,7 +46,7 @@ export const TOOL_DECLARATIONS = [
       properties: {
         room_number: {
           type: 'STRING',
-          description: 'Número de habitación elegida (ej. "102")',
+          description: 'Número de habitación elegida (ej. "202")',
         },
         guest_name: {
           type: 'STRING',
