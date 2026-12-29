@@ -34,10 +34,10 @@ test('LodgingDB: disponibilidad, reserva atómica, prevención de doble reserva 
     guests_count: 2,
   });
   assert.equal(availBefore.nights, 2);
-  assert.ok(availBefore.available_rooms.some((r) => r.number === '102'));
+  assert.ok(availBefore.available_rooms.some((r) => r.number === '202'));
 
   const res = db.createReservation({
-    room_number: '102',
+    room_number: '202',
     guest_name: 'Carlos Mendoza',
     guest_phone: '+51 987 111 222',
     guest_dni: '12345678',
@@ -54,18 +54,23 @@ test('LodgingDB: disponibilidad, reserva atómica, prevención de doble reserva 
   const info = db.getSettings();
   assert.equal(info.name, 'Hospedaje San Miguel');
   assert.match(info.address, /Jr\. Acolla 792/);
+  assert.equal(info.wifi_name, 'Hospedaje San Miguel');
   assert.equal(info.wifi_password, 'mimi2010');
+  assert.match(info.payment_methods, /Efectivo/i);
+  assert.match(info.payment_methods, /Yape/i);
+  assert.match(info.custom_notes, /NO se alquila por horas/i);
   assert.match(info.services, /Laguna de Paca/);
   assert.match(info.services, /Box karaoke/);
   assert.match(info.phone, /924 966 383/);
   assert.equal(db.listRooms().length, 4);
-  assert.equal(db.getRoomByNumber('104').price_per_night, 90);
-  assert.equal(db.getRoomByNumber('104').capacity, 4);
+  assert.equal(db.getRoomByNumber('204').price_per_night, 90);
+  assert.equal(db.getRoomByNumber('204').capacity, 4);
+  assert.match(db.getRoomByNumber('204').amenities, /no por horas/i);
 
   // Overlapping reservation must be rejected
   assert.throws(() => {
     db.createReservation({
-      room_number: '102',
+      room_number: '202',
       guest_name: 'Otro Huésped',
       guest_phone: '51900000099',
       check_in: '2027-02-11',
@@ -74,23 +79,23 @@ test('LodgingDB: disponibilidad, reserva atómica, prevención de doble reserva 
     });
   }, /ya está reservada/);
 
-  // Room 102 should no longer be available for those dates
+  // Room 202 should no longer be available for those dates
   const availAfter = db.checkAvailability({
     check_in: '2027-02-10',
     check_out: '2027-02-12',
     guests_count: 2,
   });
-  assert.ok(!availAfter.available_rooms.some((r) => r.number === '102'));
+  assert.ok(!availAfter.available_rooms.some((r) => r.number === '202'));
 
   // Check-in marks room occupied
   const checkedIn = db.checkIn(res.code);
   assert.equal(checkedIn.status, 'checked_in');
-  assert.equal(db.getRoomByNumber('102').status, 'ocupada');
+  assert.equal(db.getRoomByNumber('202').status, 'ocupada');
 
   // Check-out frees room
   const checkedOut = db.checkOut(res.code);
   assert.equal(checkedOut.status, 'checked_out');
-  assert.equal(db.getRoomByNumber('102').status, 'disponible');
+  assert.equal(db.getRoomByNumber('202').status, 'disponible');
 
   db.close();
 });
@@ -99,7 +104,7 @@ test('Permisos de herramientas: huésped no puede hacer check-in, check-out ni c
   const db = new LodgingDB(':memory:', 'America/Lima');
 
   const otherRes = db.createReservation({
-    room_number: '101',
+    room_number: '201',
     guest_name: 'Lucía Vega',
     guest_phone: '51911222333',
     check_in: '2027-03-01',

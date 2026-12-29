@@ -124,17 +124,17 @@ export class LodgingDB {
         currency: 'S/',
         check_in_time: 'Según ingreso (estadía normal de 12 horas)',
         check_out_time: '12 horas desde el ingreso (por horas: mínimo 2 horas)',
-        wifi_name: 'Consultar nombre de red en recepción',
+        wifi_name: 'Hospedaje San Miguel',
         wifi_password: 'mimi2010',
         breakfast_info: 'No incluido (consultar opciones en recepción).',
         services:
           'Todas las habitaciones cuentan con TV cable, baño privado, agua caliente, Wi-Fi y escritorio. ' +
           'Servicios adicionales: Tour privado Circuito Laguna de Paca (3 horas, hasta 6 personas, S/ 180) y ' +
           'Box karaoke (previa reserva y disponibilidad, pago por consumo).',
-        payment_methods: 'Consultar medios de pago disponibles al WhatsApp 924 966 383 o en recepción.',
+        payment_methods: 'Efectivo y Yape (coordinar número o comprobante al WhatsApp 924 966 383).',
         house_rules:
           'Presentar DNI o pasaporte vigente al ingreso (solo mayores de edad). ' +
-          'Estadía normal de 12 horas; estadía por horas con mínimo de 2 horas. ' +
+          'Estadía normal de 12 horas; estadía por horas (mínimo 2 horas) disponible solo en habitaciones Matrimoniales (201, 202 y 203). La habitación 204 (Doble) no se alquila por horas. ' +
           'Mantener volumen moderado en pasillos y respetar el descanso de otros huéspedes. ' +
           'Prohibido fumar dentro de las habitaciones. ' +
           'No se permiten fiestas en las habitaciones (disponible Box karaoke previa reserva). ' +
@@ -143,8 +143,9 @@ export class LodgingDB {
         cancellation_policy: 'Para cambios o cancelaciones, avisar con anticipación al WhatsApp 924 966 383.',
         custom_notes:
           'Modalidades de hospedaje: ' +
-          '- Habitación Matrimonial (1 cama de 2 plazas): S/ 50 por estadía normal de 12 horas / S/ 40 por 2 horas (mínimo 2 horas). ' +
-          '- Habitación Doble (2 camas de 2 plazas): S/ 90 por estadía normal de 12 horas (tarifa por horas: consultar en recepción). ' +
+          '- Habitaciones Matrimoniales 201, 202 y 203 (1 cama de 2 plazas): S/ 50 por estadía normal de 12 horas / S/ 40 por 2 horas (mínimo 2 horas). ' +
+          '- Habitación Doble 204 (2 camas de 2 plazas): S/ 90 por estadía normal de 12 horas (NO se alquila por horas). ' +
+          'Métodos de pago: Efectivo y Yape. ' +
           'Tour privado Circuito Laguna de Paca: 3 horas, hasta 6 personas, S/ 180 (coordinar fecha y hora). ' +
           'Box karaoke: previa reserva y sujeto a disponibilidad; pago por consumo.',
       };
@@ -162,10 +163,10 @@ export class LodgingDB {
       `);
       const commonAmenities = 'TV cable, baño privado, agua caliente, Wi-Fi, escritorio';
       const sampleRooms = [
-        ['101', 'Matrimonial 1 (1 cama de 2 plazas)', 'Matrimonial', 50, 2, `${commonAmenities} · S/ 40 por 2 horas`, 'disponible'],
-        ['102', 'Matrimonial 2 (1 cama de 2 plazas)', 'Matrimonial', 50, 2, `${commonAmenities} · S/ 40 por 2 horas`, 'disponible'],
-        ['103', 'Matrimonial 3 (1 cama de 2 plazas)', 'Matrimonial', 50, 2, `${commonAmenities} · S/ 40 por 2 horas`, 'disponible'],
-        ['104', 'Doble (2 camas de 2 plazas)', 'Doble', 90, 4, commonAmenities, 'disponible'],
+        ['201', 'Matrimonial 1 (1 cama de 2 plazas)', 'Matrimonial', 50, 2, `${commonAmenities} · S/ 40 por 2 horas`, 'disponible'],
+        ['202', 'Matrimonial 2 (1 cama de 2 plazas)', 'Matrimonial', 50, 2, `${commonAmenities} · S/ 40 por 2 horas`, 'disponible'],
+        ['203', 'Matrimonial 3 (1 cama de 2 plazas)', 'Matrimonial', 50, 2, `${commonAmenities} · S/ 40 por 2 horas`, 'disponible'],
+        ['204', 'Doble (2 camas de 2 plazas)', 'Doble', 90, 4, `${commonAmenities} · Solo estadía normal (no por horas)`, 'disponible'],
       ];
       for (const r of sampleRooms) {
         insertRoom.run(...r);

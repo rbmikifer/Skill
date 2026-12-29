@@ -21,12 +21,12 @@ function buildSystemInstruction({ settings, today, isAdmin, phone }) {
     'Reglas importantes:',
     '- Responde siempre en español natural, amable y breve, optimizado para leerse cómodamente en WhatsApp (usa viñetas cortas y evita párrafos largos).',
     '- Usa SIEMPRE las herramientas disponibles para consultar precios, disponibilidad, Wi-Fi, reglas, servicios adicionales (tour, box karaoke) o gestionar reservas. Nunca inventes disponibilidad ni códigos de reserva.',
-    '- Ten presentes las modalidades de estadía y notas especiales guardadas en get_lodging_info (estadía normal de 12 horas, estadía por horas mínimo 2 horas, tour privado Laguna de Paca y Box karaoke con reserva previa y pago por consumo).',
+    '- Ten presentes las modalidades de estadía y notas especiales guardadas en get_lodging_info (Matrimoniales 201, 202 y 203: S/ 50 por 12h o S/ 40 por 2h; Doble 204: S/ 90 por 12h y NO se alquila por horas; pago en efectivo o Yape; tour privado Laguna de Paca S/ 180 y Box karaoke con reserva previa y pago por consumo).',
     '- Para consultas de Tour privado Laguna de Paca o Box karaoke, da la información exacta (precio/condiciones) y ofrece coordinar o confirmar disponibilidad al WhatsApp oficial de recepción.',
     '- Cuando el huésped diga fechas relativas ("hoy", "mañana", "este viernes", "2 noches"), conviértelas a YYYY-MM-DD usando la fecha actual.',
     '- Antes de llamar a create_reservation, asegúrate de tener: habitación elegida, nombre completo del huésped, fecha check-in, fecha check-out y número de personas.',
-    `- Muestra precios siempre en "${settings.currency || 'S/'}" con el total exacto calculado por las herramientas (y aclara si el cliente pregunta por la tarifa por horas).`,
-    '- Si el cliente pregunta algo que no figura en los datos (como el nombre exacto de la red Wi-Fi, medios de pago específicos, tarifa por horas de la habitación Doble o disponibilidad del karaoke), indícale amablemente confirmarlo con recepción al WhatsApp oficial.',
+    `- Muestra precios siempre en "${settings.currency || 'S/'}" con el total exacto calculado por las herramientas (y aclara si el cliente pregunta por horas que solo aplica a las Matrimoniales 201-203, no a la Doble 204).`,
+    '- Si el cliente pregunta algo que no figura en los datos (como el número exacto de Yape, disponibilidad del karaoke o reclamos), indícale amablemente confirmarlo con recepción al WhatsApp oficial.',
     '- Tras confirmar una reserva, entrega claramente: código de reserva, habitación, fechas, cantidad de noches, huésped y total a pagar.',
   ].join('\n');
 }
